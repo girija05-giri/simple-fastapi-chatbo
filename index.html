@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Diet Specialist AI Chatbot</title>
+
+<style>
+
+body{
+font-family: Arial;
+background: linear-gradient(135deg,#667eea,#764ba2);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.chat-container{
+width:420px;
+height:600px;
+background:white;
+border-radius:15px;
+display:flex;
+flex-direction:column;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+overflow:hidden;
+}
+
+.header{
+background:#4f46e5;
+color:white;
+padding:15px;
+text-align:center;
+font-weight:bold;
+}
+
+.chatbox{
+flex:1;
+padding:15px;
+overflow-y:auto;
+background:#f7f7f8;
+}
+
+.message{
+max-width:70%;
+padding:10px 14px;
+margin:8px 0;
+border-radius:15px;
+font-size:14px;
+}
+
+.user{
+background:#4f46e5;
+color:white;
+margin-left:auto;
+}
+
+.bot{
+background:#e5e7eb;
+color:black;
+margin-right:auto;
+}
+
+.input-area{
+display:flex;
+padding:10px;
+border-top:1px solid #ddd;
+}
+
+input{
+flex:1;
+padding:10px;
+border-radius:20px;
+border:1px solid #ccc;
+outline:none;
+}
+
+button{
+margin-left:8px;
+padding:10px 16px;
+border:none;
+border-radius:20px;
+background:#4f46e5;
+color:white;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="chat-container">
+
+<div class="header">
+🥗 Diet Specialist AI Chatbot
+</div>
+
+<div id="chatbox" class="chatbox"></div>
+
+<div class="input-area">
+<input id="message" type="text" placeholder="Ask about healthy diet...">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+</div>
+
+<script>
+
+let input = document.getElementById("message")
+
+input.addEventListener("keypress",function(event){
+if(event.key==="Enter"){
+sendMessage()
+}
+})
+
+async function sendMessage(){
+
+let chatbox = document.getElementById("chatbox")
+
+let msg = input.value.trim()
+
+if(msg==="") return
+
+chatbox.innerHTML += `<div class="message user">${msg}</div>`
+
+chatbox.scrollTop = chatbox.scrollHeight
+
+input.value=""
+
+chatbox.innerHTML += `<div id="typing" class="message bot">Typing...</div>`
+
+let response = await fetch("http://127.0.0.1:8000/chat",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body: JSON.stringify({
+user_id:"user1",
+question: msg
+})
+})
+
+let data = await response.json()
+
+document.getElementById("typing").remove()
+
+let text = data.response || data.error || "Something went wrong"
+
+chatbox.innerHTML += `<div class="message bot">${text}</div>`
+
+chatbox.scrollTop = chatbox.scrollHeight
+
+}
+
+</script>
+
+</body>
+</html>
